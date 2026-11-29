@@ -57,6 +57,56 @@ class TestDoublyLinkedList(unittest.TestCase):
             lst.append(val)
         self.assertEqual([x for x in reversed(lst)], [3, 2, 1])
 
+    """ Дополнительные тесты """
+    """проверка что индекс вне заданного диапазона даёт ошибку"""
+
+    def test_insert_invalid_index(self):
+        lst = DoublyLinkedList()
+        lst.append(1)
+        with self.assertRaises(IndexError):
+            lst.insert(-1, 5)
+        with self.assertRaises(IndexError):
+            lst.insert(2, 5)
+
+    """ проверка что удаление головы и хвоста корректно обновляет head/tail"""
+
+    def test_remove_head_and_tail(self):
+        lst = DoublyLinkedList()
+        for val in [1, 2, 3]:
+            lst.append(val)
+        lst.remove(1)
+        lst.remove(3)
+        self.assertEqual(list(lst), [2])
+        self.assertIs(lst.head, lst.tail)
+        self.assertIsNone(lst.head.prev)
+        self.assertIsNone(lst.head.next)
+
+    """проверка что remove удаляет только первое вхождение"""
+
+    def test_remove_first_occurrence_only(self):
+        lst = DoublyLinkedList()
+        for val in [1, 2, 1, 3]:
+            lst.append(val)
+        lst.remove(1)
+        self.assertEqual(list(lst), [2, 1, 3])
+
+    """проверка что удаление отсутствующего значения даёт ошибку"""
+
+    def test_remove_missing_raises(self):
+
+        lst = DoublyLinkedList()
+        lst.append(1)
+        with self.assertRaises(ValueError):
+            lst.remove(99)
+
+    """проверка что индекс отсутствующего значения возвращает None, а не исключение"""
+
+    def test_index_missing_returns_none(self):
+        lst = DoublyLinkedList()
+        for val in [1, 2, 3]:
+            lst.append(val)
+        self.assertIsNone(lst.index(99))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -34,7 +34,17 @@ class DoublyLinkedList:
         Аргументы:
             value: значение нового элемента.
         """
-        pass
+        new_node = DoublyListNode(value)
+
+        if self.head is None:
+            self.head = new_node
+            self.tail = new_node
+        else:
+            new_node.prev = self.tail
+            self.tail.next = new_node
+            self.tail = new_node
+
+        self.size += 1
 
     def insert(self, index, value):
         """
@@ -47,7 +57,31 @@ class DoublyLinkedList:
         Исключения:
             IndexError — если индекс вне диапазона.
         """
-        pass
+        if index < 0 or index > self.size:
+            raise IndexError("Индекс вне диапазона")
+
+        if index == self.size:
+            self.append(value)
+            return
+
+        if index == 0:
+            new_node = DoublyListNode(value)
+            new_node.next = self.head
+            self.head.prev = new_node
+            self.head = new_node
+            self.size += 1
+            return
+
+        current = self.head
+        for _ in range(index):
+            current = current.next
+
+        prev_node = current.prev
+        new_node = DoublyListNode(value, prev=prev_node, next=current)
+        prev_node.next = new_node
+        current.prev = new_node
+
+        self.size += 1
 
     def remove(self, value):
         """
@@ -59,7 +93,26 @@ class DoublyLinkedList:
         Исключения:
             ValueError — если элемента с таким значением нет.
         """
-        pass
+        current = self.head
+
+        while current is not None:
+            if current.value == value:
+                if current.prev is not None:
+                    current.prev.next = current.next
+                else:
+                    self.head = current.next
+
+                if current.next is not None:
+                    current.next.prev = current.prev
+                else:
+                    self.tail = current.prev
+
+                self.size -= 1
+                return
+
+            current = current.next
+
+        raise ValueError(f"Значение {value} не найдено в списке")
 
     def index(self, value):
         """
@@ -72,7 +125,16 @@ class DoublyLinkedList:
             int: индекс элемента, если найден.
             None: если элемент отсутствует.
         """
-        pass
+        current = self.head
+        i = 0
+
+        while current is not None:
+            if current.value == value:
+                return i
+            current = current.next
+            i += 1
+
+        return None
 
     def __len__(self):
         """Возвращает количество элементов в списке."""
@@ -87,7 +149,10 @@ class DoublyLinkedList:
             for x in my_list:
                 ...
         """
-        pass
+        current = self.head
+        while current is not None:
+            yield current.value
+            current = current.next
 
     def __reversed__(self):
         """
@@ -98,7 +163,10 @@ class DoublyLinkedList:
             for x in reversed(my_list):
                 ...
         """
-        pass
+        current = self.tail
+        while current is not None:
+            yield current.value
+            current = current.prev
 
     def __str__(self):
         """
